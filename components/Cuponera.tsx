@@ -399,7 +399,7 @@ export default function Cuponera({ inicial }: { inicial: Promocion[] }) {
                   <small>Válido hasta el {fechaCorta(cupon.vence)}</small>
                 </div>
                 <p className="muted">Quedó guardado en Mis cupones. Mostralo en el local antes de pagar.</p>
-                {!conApi('cupones') && <p className="small-note">Código de prueba: todavía no se puede canjear.</p>}
+                {!conApi('cupones') && <p className="small-note">Código de prueba, sin validez en el comercio.</p>}
                 <div className={s.listoAcciones}>
                   <button type="button" className="btn primary full" onClick={() => setPaso(null)}>Seguir mirando cupones</button>
                   <Link href="/mis-cupones/" className="btn ghost full">Ir a Mis cupones</Link>

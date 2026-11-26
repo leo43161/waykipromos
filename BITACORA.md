@@ -10,6 +10,9 @@ Registro de sesiones de trabajo. Lo más nuevo arriba. Formato: fecha, qué se h
 - Sacado `mostrarRespuestaDeGoogle` de `components/GoogleLogin.tsx`: el ID token de Google ya no se escribe en la consola.
 - Publicado lo del 24/11: el botón "Ingresar con una cuenta de prueba" (solo con `NEXT_PUBLIC_LOGIN_DEMO=1`, para el
   túnel de la presentación; producción no la define) y `allowedDevOrigins` para abrir `npm run dev` desde el celular.
+- Al guardar un cupón simulado decía "Código de prueba: todavía no se puede canjear", pero el panel simulado lo canjea
+  (demo). Ahora: "Código de prueba, sin validez en el comercio."
+- A 375 px ninguna pantalla se sale del ancho. Recorrido completo con el panel en el mismo navegador: ver bitácora del admin.
 
 ## 2026-11-25 — Primera prueba contra la API real del backend (en local)
 
