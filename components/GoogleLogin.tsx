@@ -42,21 +42,6 @@ declare global {
   interface Window { google?: { accounts: { id: GoogleId } } }
 }
 
-// TEMPORAL (pruebas con la API, pedido del 2026-11-19): muestra en la consola lo que devuelve Google, también en
-// producción. Es el ID token de quien usa ese navegador y vence en 1 hora. Sacarlo antes de abrir la app al público.
-function mostrarRespuestaDeGoogle(r: RespuestaGoogle) {
-  let contenido: unknown = null;
-  try {
-    const b64 = r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    contenido = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0))));
-  } catch {
-    // si no se puede decodificar, igual se ve el JWT entero
-  }
-  console.log('[Wayki] Respuesta de Google:', r);
-  console.log('[Wayki] ID token (JWT):', r.credential);
-  console.log('[Wayki] Contenido del ID token:', contenido);
-}
-
 // initialize() debe llamarse una sola vez por página; el callback apunta al componente montado.
 let initialized = false;
 let onCredential: (credential: string) => void = () => {};
@@ -85,10 +70,7 @@ export default function GoogleLogin({ onLogin }: { onLogin?: (s: Turista) => voi
     if (!initialized) {
       google.accounts.id.initialize({
         client_id: CLIENT_ID,
-        callback: (r) => {
-          mostrarRespuestaDeGoogle(r);
-          onCredential(r.credential);
-        },
+        callback: (r) => onCredential(r.credential),
         ux_mode: 'popup',
       });
       initialized = true;
@@ -104,6 +86,21 @@ export default function GoogleLogin({ onLogin }: { onLogin?: (s: Turista) => voi
       width: Math.min(buttonRef.current.clientWidth || 320, 400), // Google acepta 200–400 px
     });
   }, [ready]);
+
+  // Solo builds de presentación (túnel, todo simulado): Google no acepta ese origen, así que se entra con una cuenta de
+  // prueba que el simulador acepta como si fuera Google. Producción no define NEXT_PUBLIC_LOGIN_DEMO.
+  if (process.env.NEXT_PUBLIC_LOGIN_DEMO === '1') {
+    const perfil = { sub: '100000000000000001', name: 'Visitante de prueba', given_name: 'Visitante', family_name: 'de prueba', email: 'visitante@ejemplo.com' };
+    return (
+      <>
+        <button type="button" className="btn" disabled={entrando} onClick={() => onCredential(`demo.${btoa(JSON.stringify(perfil))}.demo`)}>
+          Ingresar con una cuenta de prueba
+        </button>
+        {entrando && <p className={s.estado} role="status">Entrando a tu cuenta…</p>}
+        {error && <p className={s.error} role="alert">{error}</p>}
+      </>
+    );
+  }
 
   if (!CLIENT_ID) {
     return (

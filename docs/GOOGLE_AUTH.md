@@ -139,11 +139,6 @@ Para producción:
    - `NEXT_PUBLIC_API_URL=https://tucumanturismo.gob.ar/waykipromo/api/v1`
 
    Guía completa del deploy: `deploy/README.md` en la carpeta raíz de Wayki Promo.
-5. **Pruebas:** al ingresar, la consola del navegador muestra lo que devuelve Google (`[Wayki] ID token (JWT)` y su
-   contenido). Es **temporal** (`mostrarRespuestaDeGoogle` en `components/GoogleLogin.tsx`): sacarlo antes de abrir al
-   público.
-
-   Guía completa del deploy: `deploy/README.md` en la carpeta raíz de Wayki Promo.
 
 ### Opcional (más adelante)
 

@@ -4,6 +4,26 @@ Registro de sesiones de trabajo. Lo más nuevo arriba. Formato: fecha, qué se h
 
 ---
 
+## 2026-11-26 — Sin log del token de Google y publicación
+
+**Hecho**
+- Sacado `mostrarRespuestaDeGoogle` de `components/GoogleLogin.tsx`: el ID token de Google ya no se escribe en la consola.
+- Publicado lo del 24/11: el botón "Ingresar con una cuenta de prueba" (solo con `NEXT_PUBLIC_LOGIN_DEMO=1`, para el
+  túnel de la presentación; producción no la define) y `allowedDevOrigins` para abrir `npm run dev` desde el celular.
+
+## 2026-11-25 — Primera prueba contra la API real del backend (en local)
+
+**Hecho**
+- Build con las cuatro etapas encendidas contra su API corriendo en local (copia de la base con nuestro SQL):
+  el catálogo se arma con sus datos al compilar, "Quiero este cupón" entrega el código, Mis cupones muestra
+  "Usado" después del canje en el panel y Mi cuenta carga perfil y encuesta. Sin errores en la consola.
+- El login con Google no se pudo probar (necesita un token real): la sesión se cargó con un token firmado con la clave
+  de la API de prueba (ver `../../api-doc/contrato/probar-api.mjs`).
+
+**Pendiente**
+- "Vivís en" sale vacío: su encuesta devuelve `procedencia` en vez de `provincia`/`pais` (se les pide a ellos).
+- `out/` quedó compilado contra la API local: para presentar o probar el simulado, recompilar.
+
 ## 2026-11-20 — QR, ficha, cuándo vale y Mi cuenta completa
 
 **Hecho**

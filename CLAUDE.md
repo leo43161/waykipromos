@@ -80,8 +80,7 @@ docs/google-logo-120.png  logo para la pantalla de consentimiento de Google (ava
   Requiere `NEXT_PUBLIC_GOOGLE_CLIENT_ID` en `.env.local`; sin esa variable el botón muestra un aviso.
   El `credential` va a `POST /auth/google`; la app guarda el JWT de la API y, al abrir, lo valida con `GET /turista/perfil`.
   El vencimiento sale del claim `exp` del propio token (la API no manda `expira_en` aparte).
-  TEMPORAL: `mostrarRespuestaDeGoogle` (GoogleLogin.tsx) escribe en la consola el ID token de Google, también en
-  producción, para las pruebas con la API. Sacarlo antes de abrir al público.
+  El ID token de Google nunca se escribe en la consola (hubo un log temporal para las pruebas: se sacó el 26/11).
 - **El ingreso y la encuesta se piden una sola vez, con el primer cupón.** Después cada cupón se guarda con un toque.
   El servidor tiene la última palabra: código, stock y encuesta pendiente (`409 ENCUESTA_PENDIENTE` vuelve a la encuesta).
 - Simulado: la encuesta y los cupones quedan en `localStorage` bajo el `sub` del token (`wayki-sim-<sub>`). Para
