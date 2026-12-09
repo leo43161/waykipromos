@@ -4,6 +4,20 @@ Registro de sesiones de trabajo. Lo más nuevo arriba. Formato: fecha, qué se h
 
 ---
 
+## 2026-12-09 — Cupones agotados en el catálogo
+
+**Hecho**
+- La capa de datos ya traía el stock (`cupos_disponibles → quedan`); faltaba el estado "agotado" en la cara del turista.
+- `Ticket.tsx` (+ `.agotado` en `Ticket.module.css`): con `quedan === 0` muestra el badge "Agotado" (tinta neutra, no el
+  naranja de urgencia de "¡Quedan X!", que ahora es solo para `0 < quedan < 15`).
+- `Cuponera.tsx`: el catálogo oculta las agotadas (`lista` filtra `quedan > 0`); el botón pasa a "Agotado" deshabilitado
+  en vez de "Quiero este cupón"; el destacado prefiere una promo con stock antes de caer en una agotada.
+- La ficha ("Ver condiciones") ya decía "Se agotaron" y ocultaba el botón: sin cambios.
+
+**Pendiente**
+- Si **todas** están agotadas, el grid queda vacío con el copy de búsqueda ("No encontramos cupones con esa búsqueda");
+  retocar ese estado vacío solo si llega a pasar seguido.
+
 ## 2026-11-26 — Sin log del token de Google y publicación
 
 **Hecho**

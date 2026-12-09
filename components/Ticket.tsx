@@ -29,7 +29,9 @@ export default function Ticket({
       <div className={s.foto}>
         <img src={p.foto} alt="" width={800} height={533} loading={variante === 'hero' ? 'eager' : 'lazy'} />
         {variante !== 'mio' && <span className={s.categoria}>{p.categoria.nombre}</span>}
-        {variante !== 'mio' && p.quedan < 15 && <span className={s.pocos}>¡Quedan {p.quedan}!</span>}
+        {variante !== 'mio' && (p.quedan === 0
+          ? <span className={s.agotado}>Agotado</span>
+          : p.quedan < 15 && <span className={s.pocos}>¡Quedan {p.quedan}!</span>)}
       </div>
       <div className={s.cuerpo}>
         <p className={s.beneficio}>

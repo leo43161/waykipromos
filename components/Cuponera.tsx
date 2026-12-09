@@ -51,7 +51,7 @@ export default function Cuponera({ inicial }: { inicial: Promocion[] }) {
   const [ficha, setFicha] = useState<{ datos: Ficha | null; error: string }>({ datos: null, error: '' });
   const dialogo = useRef<HTMLDialogElement>(null);
 
-  const destacada = promociones.find((p) => p.destacada) ?? promociones[0];
+  const destacada = promociones.find((p) => p.destacada && p.quedan > 0) ?? promociones.find((p) => p.quedan > 0) ?? promociones[0];
   const localidades = useMemo(() => [...new Set(promociones.map((p) => p.localidad))].sort((a, b) => a.localeCompare(b, 'es')), [promociones]);
   // Solo las categorías que tienen cupones, en el orden en que aparecen.
   const categorias = useMemo(() => [...new Map(promociones.map((p) => [p.categoria.id, p.categoria])).values()], [promociones]);
@@ -110,6 +110,7 @@ export default function Cuponera({ inicial }: { inicial: Promocion[] }) {
   const busqueda = normalizar(texto.trim());
   const lista = promociones.filter(
     (p) =>
+      p.quedan > 0 &&
       (categoria === 'todas' || p.categoria.id === categoria) &&
       (!localidad || p.localidad === localidad) &&
       (!busqueda || normalizar([p.titulo, p.detalle, p.prestador, p.localidad].join(' ')).includes(busqueda)),
@@ -132,6 +133,10 @@ export default function Cuponera({ inicial }: { inicial: Promocion[] }) {
       <Link href="/mis-cupones/" className={`btn secondary full ${variante === 'hero' ? s.btnGrande : ''}`}>
         Ya lo tenés: ver mi código
       </Link>
+    ) : p.quedan === 0 ? (
+      <button type="button" className={`btn secondary full ${variante === 'hero' ? s.btnGrande : ''}`} disabled>
+        Agotado
+      </button>
     ) : (
       <button type="button" className={`btn accent full ${variante === 'hero' ? s.btnGrande : ''}`} onClick={() => quiero(p)} aria-describedby={`t-${variante}-${p.id}`}>
         Quiero este cupón
