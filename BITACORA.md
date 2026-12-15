@@ -4,6 +4,51 @@ Registro de sesiones de trabajo. Lo más nuevo arriba. Formato: fecha, qué se h
 
 ---
 
+## 2026-12-15 — Wayki IA: cabos sueltos y docs
+
+**Hecho** (`components/wayki/WaykiChat.tsx`, `wayki.module.css`)
+- **Cortar el stream al salir de la pestaña**: `WaykiChat` ahora crea un `AbortController` por mensaje y se lo pasa a
+  `enviar(...)`; un `useEffect` de limpieza lo aborta al desmontar. En el `catch` se ignora el `AbortError` (no muestra
+  el aviso de error cuando la cancelación fue por salida).
+- **Fallback de la mascota**: la imagen sale de una URL externa del EATT (`WAYKI_ASSETS/images/wayki/*.png`); con
+  `onError` cae a `public/wayki-promo/mascota/wayki-busto.png` (local) y anula el handler para no reintentar en loop.
+- **Botón "ir al último mensaje"** (`.irAlFinal`): flotante sobre el input, aparece cuando el usuario sube en el hilo
+  (`onScroll` ya calculaba la cercanía al final); reemplaza el "volver arriba" que se había omitido el 9/12. Lo dejé como
+  "ir al final" porque en este layout (input abajo, stream creciendo) es la afición útil; se puede invertir si lo quieren.
+- `npm run build` verde (11/11). `node pruebas/wayki.mjs` 10/10.
+- Docs: `CLAUDE.md` del turista actualizado (la tab Wayki ya no es iframe; sumados `components/wayki/`, `lib/wayki.ts`,
+  `pruebas/wayki.mjs`).
+
+**Pendiente (no es código)**
+- Verificar **feedback + analítica** (`session`/`ia_mensaje`/`ia_mensaje_feedback`) contra el backend del sitio en
+  **producción** (same-origin bajo `tucumanturismo.gob.ar/waykipromo/`). Desde localhost puede dar CORS; no rompe el chat.
+
+## 2026-12-09 — Asistente Wayki IA nativo (reemplaza el iframe)
+
+**Hecho**
+- Porté el asistente Wayki del sitio del EATT (`E:\leo\Programacion\PROMOCIONAL-REACT\promocional`, `src/components/wayki/`)
+  a nuestro stack: de Tailwind + redux + framer-motion + axios a **CSS Modules + fetch + animaciones CSS**, colores a
+  tokens `--green`/`--orange`. La tab Wayki ahora es el chat nativo, no un iframe.
+- Nuevos: `lib/wayki.ts` (auth del bot `dev_tester`, streaming SSE con parser `decodificar`, estados de mascota,
+  sesión anónima + analítica), `components/wayki/` (`WaykiChat`, `ToolsChat` con las ~10 tarjetas —eventos, destinos,
+  artículos, productos, búsqueda, guías, aventura, transporte, hoteles, listados—, `FeedbackBar`, `Texto` con
+  react-markdown, `Ico` con SVG propios, `wayki.module.css`).
+- Deps nuevas (acordadas): `react-markdown` + `remark-gfm`. Íconos como SVG inline (sin lucide). Mascota y CDN de
+  imágenes salen de `tucumanturismo.gob.ar` (defaults en `lib/wayki.ts`; override por `NEXT_PUBLIC_WAYKI_*`).
+- Feedback 👍/👎 y logueo de prompts al backend del sitio (`.../api/v1/api/`: session, ia_mensaje, ia_mensaje_feedback).
+- `npm run build` verde. `node pruebas/wayki.mjs` 10/10 (parser SSE y mapeo de estados).
+- **Verificado end-to-end desde localhost** (Chrome): el bot responde en streaming, se dibujan las burbujas de texto
+  con markdown, las tarjetas (eventos, destinos, experiencias con fotos/copete/tags y scroll horizontal), la mascota
+  cambia de estado (explorando/hablando/idle) y aparece la barra de feedback. CORS del bot **no** es problema desde
+  localhost. (Un primer intento dio error de "cold-start" del bot en duckdns; el reintento anduvo.)
+
+**Pendiente / notas**
+- Falta probar el **feedback** y el **logueo** (session/ia_mensaje/ia_mensaje_feedback) contra el backend del sitio:
+  desde localhost puede dar CORS (en prod es same-origin bajo tucumanturismo.gob.ar/waykipromo/). No rompe el chat si falla.
+- Mejora sobre el original: el contexto que se manda al bot ahora incluye bien los turnos del usuario (en el sitio
+  original se perdían). Simplifiqué la sesión a `localStorage` (sin la cookie cifrada + redux del original).
+- Omití el botón "volver arriba" del original (menor). Se puede sumar si lo quieren.
+
 ## 2026-12-09 — Cupones agotados en el catálogo
 
 **Hecho**

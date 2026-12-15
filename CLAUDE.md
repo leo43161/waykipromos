@@ -24,7 +24,7 @@ app/
   layout.tsx            metadata SEO global, fuentes Montserrat + Anton, skip-link, <Navegacion/> (tabs)
   page.tsx              tab Inicio: <Cuponera/> + footer + JSON-LD          (indexable, en el sitemap)
   mis-cupones/page.tsx  tab Mis cupones: <MisCupones/>                       (noindex)
-  wayki/page.tsx        tab Wayki: iframe a Wayki IA o "muy pronto"          (noindex)
+  wayki/page.tsx        tab Wayki: <WaykiChat/> (chat nativo con Wayki IA)   (noindex)
   cuenta/page.tsx       tab Mi cuenta: <Cuenta/> (perfil, viaje que se corrige, cerrar sesión, borrar cuenta; o ingresar) (noindex)
   privacidad/page.tsx   política de privacidad (la pide Google; Ley 25.326)        (indexable, en el sitemap)
   terminos/page.tsx     condiciones del servicio (la pide Google)                  (indexable, en el sitemap)
@@ -44,6 +44,7 @@ components/
   Cuenta.tsx            Mi cuenta
   GoogleLogin.tsx       botón oficial de Google (GIS); prop onLogin; tutorial en el comentario de arriba
   Brand.tsx             logo Wayki | PROMO (COMPARTIDO)
+  wayki/                chat Wayki IA: WaykiChat (hilo + stream + mascota), ToolsChat (tarjetas), FeedbackBar, Texto (markdown), Ico (SVG)
 lib/
   api.ts                cliente de la API + CONTRATO (tipos *Api) + etapas (NEXT_PUBLIC_API_ETAPAS)
   simulador.ts          backend simulado en el navegador para las etapas apagadas (mismo formato y errores)
@@ -51,10 +52,12 @@ lib/
   promociones.ts        catálogo: Promocion + aPromocion() + listarPromociones() + fichaPromocion() (sin hooks: lo usa el build)
   cuando.ts             cuandoVale(): días y horario en palabras ("De lunes a viernes, de 16:00 a 20:00")
   site.ts               SITE_URL, nombre, descripción (SEO) y CONTACTO_EMAIL (páginas legales)
+  wayki.ts              cliente del asistente Wayki IA del EATT (auth del bot, stream SSE, analítica); externo, NO es la API de Wayki Promo
   asset.ts              asset(/wayki-promo/…) → antepone el basePath (COMPARTIDO)
 public/opengraph-image.jpg  imagen para compartir (declarada en layout.tsx; ver el comentario de por qué)
 public/fotos/          fotos ilustrativas del demo (no son del kit)
 pruebas/simulador.mjs  prueba del simulador y de cuandoVale (node, sin dependencias de test)
+pruebas/wayki.mjs      prueba del parser SSE y los estados de la mascota de Wayki IA (node)
 docs/GOOGLE_AUTH.md     Client ID de Google (§1-8, con los datos de Branding) + qué entrega Google (§9)
 docs/google-logo-120.png  logo para la pantalla de consentimiento de Google (avatar de Wayki del kit, 120 × 120)
 .github/workflows/deploy.yml  deploy a cPanel → tucumanturismo.gob.ar/waykipromo/ (ver ../../deploy/README.md)
@@ -106,8 +109,9 @@ Wayki → la cara de Wayki (`mascota/wayki-avatar-128.png`), Mi cuenta → `usua
    buscador (sin tildes), localidad y categoría. "Quiero este cupón" → (solo la primera vez: Google + encuesta) → código.
 2. **Mis cupones**: "Para usar" con el código grande y "Usados y vencidos" apagados con sello. El estado "usado"
    lo pone el backend al canjear (`CANJEADO`); también hay vencidos y anulados.
-3. **Wayki**: iframe a Wayki IA (`NEXT_PUBLIC_WAYKI_IA_URL`). Sin URL, pantalla de "muy pronto". El sitio del
-   chatbot tiene que permitir mostrarse en un iframe (`frame-ancestors`).
+3. **Wayki**: chat **nativo** con Wayki IA (asistente del EATT): stream en vivo, tarjetas de resultados
+   (eventos, destinos, hoteles…), feedback 👍/👎 y la mascota que cambia de estado. Backend del bot y analítica
+   son del EATT (externos, en `lib/wayki.ts`); configurables por `NEXT_PUBLIC_WAYKI_*`. (Antes era un iframe.)
 4. **Mi cuenta**: perfil, resumen de cupones, respuestas del viaje y cerrar sesión. Sin sesión, explica que la
    cuenta se crea con el primer cupón y deja ingresar a quien ya tiene una.
 
