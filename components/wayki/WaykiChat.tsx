@@ -3,11 +3,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import ToolsChat, { type Item } from './ToolsChat';
 import FeedbackBar from './FeedbackBar';
 import Ico from './Ico';
-import { enviar, accionDesdeEvento, registrarMensaje, WAYKI_ASSETS, type AccionWayki, type Evento, type Mensaje } from '@/lib/wayki';
+import { enviar, accionDesdeEvento, registrarMensaje, type AccionWayki, type Evento, type Mensaje } from '@/lib/wayki';
 import { asset } from '@/lib/asset';
 import s from './wayki.module.css';
 
 const MASCOTA_FALLBACK = asset('/wayki-promo/mascota/wayki-busto.png');
+const TEXTURA = asset('/wayki-promo/wayki/textura-tucuman.webp');
 
 type ChatItem = { role: 'user'; content: string } | Item;
 
@@ -21,11 +22,12 @@ const SUGERENCIAS = [
   'Hoteles pet-friendly San Miguel de Tucumán',
 ];
 
+// Mascota: assets locales (webp), portados del sitio del EATT. Ver public/wayki-promo/wayki/.
 const MASCOTA: Record<AccionWayki, { src: string; alt: string }> = {
-  IDLE: { src: '/images/wayki/idle.png', alt: 'Wayki esperando' },
-  THINKING: { src: '/images/wayki/pensando.png', alt: 'Wayki pensando' },
-  SEARCHING: { src: '/images/wayki/explorando.png', alt: 'Wayki buscando' },
-  SPEAKING: { src: '/images/wayki/hablando.png', alt: 'Wayki respondiendo' },
+  IDLE: { src: asset('/wayki-promo/wayki/idle.webp'), alt: 'Wayki esperando' },
+  THINKING: { src: asset('/wayki-promo/wayki/pensando.webp'), alt: 'Wayki pensando' },
+  SEARCHING: { src: asset('/wayki-promo/wayki/explorando.webp'), alt: 'Wayki buscando' },
+  SPEAKING: { src: asset('/wayki-promo/wayki/hablando.webp'), alt: 'Wayki respondiendo' },
 };
 
 const DATOS = ['events-data', 'articles-data', 'destinations-data', 'products-data', 'search-data', 'guides-data', 'adventure-data', 'transport-data', 'hotels-data', 'list-search-data'];
@@ -60,13 +62,11 @@ export default function WaykiChat() {
     if (!el) return;
     const cerca = el.scrollHeight - el.scrollTop - el.clientHeight < 140;
     seguirRef.current = cerca;
-    setLejos(!cerca);
+    setLejos(el.scrollTop > 240);
   };
 
-  const irAlFinal = () => {
-    seguirRef.current = true;
-    setLejos(false);
-    finRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  const volverArriba = () => {
+    areaRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Aplica un lote de eventos del stream al chat (reducer puro) + mascota + texto acumulado.
@@ -140,6 +140,7 @@ export default function WaykiChat() {
 
   return (
     <main id="contenido" className={s.pantalla}>
+      <img className={s.textura} src={TEXTURA} alt="" aria-hidden="true" />
       <h1 className="sr-only">Wayki IA, asistente turístico de Tucumán</h1>
 
       <header className={s.barra}>
@@ -182,13 +183,14 @@ export default function WaykiChat() {
 
       <div className={s.pie}>
         {lejos && (
-          <button type="button" className={s.irAlFinal} onClick={irAlFinal} aria-label="Ir al último mensaje">
-            <Ico n="chevron-down" size={20} />
+          <button type="button" className={s.volverArriba} onClick={volverArriba} aria-label="Volver arriba">
+            <Ico n="arrow-up" size={20} />
           </button>
         )}
-        <img key={accion} className={s.mascota} src={`${WAYKI_ASSETS}${MASCOTA[accion].src}`} alt={MASCOTA[accion].alt} width={160} height={160}
+        <img key={accion} className={s.mascota} src={MASCOTA[accion].src} alt={MASCOTA[accion].alt} width={210} height={210}
           onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = MASCOTA_FALLBACK; }} />
         <div className={s.caja}>
+          <img className={s.cajaTextura} src={TEXTURA} alt="" aria-hidden="true" />
           <div className={s.campoInput}>
             <textarea
               ref={inputRef}

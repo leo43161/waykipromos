@@ -4,11 +4,18 @@
   display: flex;
   flex-direction: column;
   height: calc(100dvh - 68px - 76px - env(safe-area-inset-bottom));
-  background: var(--mint);
+  background: #eef2ea;
   position: relative;
   overflow: hidden;
 }
 @media (min-width: 900px) { .pantalla { height: calc(100dvh - 68px); } }
+
+/* Fondo: textura topográfica de Tucumán (decorativa, como <img> por el basePath). */
+.textura {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  opacity: 0.4; pointer-events: none; z-index: 0; user-select: none;
+}
 
 .min { min-width: 0; flex: 1; }
 
@@ -29,7 +36,7 @@
 .barraEstado { font-size: 12px; color: rgba(255, 255, 255, 0.78); }
 
 /* ---------- Área de mensajes ---------- */
-.area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.area { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; position: relative; z-index: 1; }
 .hilo { max-width: 760px; margin: 0 auto; padding: 20px 14px 24px; display: flex; flex-direction: column; gap: 16px; }
 
 /* ---------- Burbujas ---------- */
@@ -194,13 +201,16 @@
 .fbEnviar:disabled { opacity: 0.6; }
 
 /* ---------- Pie: mascota + input ---------- */
-.pie { position: relative; flex-shrink: 0; padding: 0 0 env(safe-area-inset-bottom); }
+.pie { position: relative; flex-shrink: 0; z-index: 2; padding: 0 0 env(safe-area-inset-bottom); }
 @media (min-width: 900px) { .pie { padding: 0 0 16px; } }
-.mascota { position: absolute; width: 140px; height: 140px; object-fit: contain; top: -104px; right: 10px; filter: drop-shadow(0 8px 16px rgba(13, 50, 54, 0.25)); pointer-events: none; z-index: 2; animation: mascotaEntra 0.35s ease; }
-@media (min-width: 900px) { .mascota { width: 170px; height: 170px; top: -128px; right: 18%; } }
-.caja { position: relative; background: var(--green); z-index: 1; padding: 10px 0; }
-@media (min-width: 900px) { .caja { max-width: 560px; margin: 0 auto; border-radius: 24px; } }
-.campoInput { display: flex; gap: 10px; align-items: flex-end; padding: 0 14px; }
+/* Mascota grande asomando sobre la barra de input: borde derecho en mobile, hacia el centro en desktop. */
+.mascota { position: absolute; width: 160px; height: 160px; object-fit: contain; top: -120px; right: -6px; filter: drop-shadow(0 10px 18px rgba(13, 50, 54, 0.28)); pointer-events: none; z-index: 2; animation: mascotaEntra 0.35s ease; }
+@media (min-width: 900px) { .mascota { width: 210px; height: 210px; top: -165px; right: 20%; } }
+/* Barra de input: verde translúcido con blur + textura sutil (como la referencia del EATT). */
+.caja { position: relative; background: rgba(32, 108, 96, 0.95); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); z-index: 1; padding: 10px 0; overflow: hidden; box-shadow: 0 -4px 24px rgba(13, 50, 54, 0.1); }
+@media (min-width: 900px) { .caja { max-width: 580px; margin: 0 auto; border-radius: 24px; } }
+.cajaTextura { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.09; pointer-events: none; z-index: 0; user-select: none; }
+.campoInput { position: relative; z-index: 1; display: flex; gap: 10px; align-items: flex-end; padding: 0 14px; }
 .campoInput textarea {
   flex: 1; background: #fafaf9; color: var(--ink);
   border: 1px solid #e3e5e0; border-radius: 16px;
@@ -213,17 +223,18 @@
 .enviarBtn { flex-shrink: 0; background: var(--orange); color: var(--white); border: 0; border-radius: 14px; padding: 13px; cursor: pointer; display: grid; place-items: center; transition: filter 0.2s ease; }
 .enviarBtn:hover:not(:disabled) { filter: brightness(1.05); }
 .enviarBtn:disabled { background: #cfd3cd; cursor: not-allowed; }
-.aviso { text-align: center; font-size: 11px; color: rgba(255, 255, 255, 0.7); padding: 8px 14px 0; }
+.aviso { position: relative; z-index: 1; text-align: center; font-size: 11px; color: rgba(255, 255, 255, 0.78); padding: 8px 14px 0; }
 
-/* Botón flotante "ir al último mensaje": aparece cuando el usuario sube en el hilo. */
-.irAlFinal {
-  position: absolute; top: -48px; left: 14px; z-index: 3;
-  width: 40px; height: 40px; border-radius: 50%;
-  border: 1px solid var(--mint); background: var(--white); color: var(--green);
+/* Botón "volver arriba" (como la referencia del EATT): naranja, redondo, aparece al bajar en el hilo.
+   A la izquierda porque la mascota ocupa el lado derecho sobre el input. */
+.volverArriba {
+  position: absolute; top: -56px; left: 16px; z-index: 4;
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 0; background: var(--orange); color: var(--white);
   display: grid; place-items: center; cursor: pointer;
-  box-shadow: 0 6px 16px rgba(13, 50, 54, 0.22); animation: entra 0.2s ease;
+  box-shadow: 0 6px 16px rgba(238, 114, 25, 0.4); animation: entra 0.2s ease;
 }
-.irAlFinal:hover { filter: brightness(0.97); }
+.volverArriba:hover { filter: brightness(1.05); }
 
 /* ---------- Animaciones ---------- */
 @keyframes entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
@@ -231,7 +242,7 @@
 @keyframes mascotaEntra { from { opacity: 0; transform: translateY(16px) scale(0.9); } to { opacity: 1; transform: none; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .burbujaUser, .burbujaBot, .seccion, .estado, .fbPanel, .mascota, .irAlFinal { animation: none; }
+  .burbujaUser, .burbujaBot, .seccion, .estado, .fbPanel, .mascota, .volverArriba { animation: none; }
   .escribiendo span { animation: none; }
   .area { scroll-behavior: auto; }
 }
