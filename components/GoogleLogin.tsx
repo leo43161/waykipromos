@@ -30,6 +30,7 @@ import { ingresarConGoogle, mensajeDeError, type Turista } from '@/lib/cuenta';
 import s from './GoogleLogin.module.css';
 
 const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+const FALTA_TYC = 'Primero aceptá las condiciones del servicio y la política de privacidad.';
 
 // Tipado mínimo de la librería de Google (https://developers.google.com/identity/gsi/web/reference/js-reference).
 type RespuestaGoogle = { credential: string; select_by?: string; clientId?: string };
@@ -52,9 +53,14 @@ export default function GoogleLogin({ onLogin }: { onLogin?: (s: Turista) => voi
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   const [entrando, setEntrando] = useState(false);
+  const [acepto, setAcepto] = useState(false);
+  // El callback de Google vive a nivel de módulo; leemos la aceptación por ref para que vea el valor actual.
+  const aceptoRef = useRef(false);
+  aceptoRef.current = acepto;
 
   useEffect(() => {
     onCredential = (credential) => {
+      if (!aceptoRef.current) { setError(FALTA_TYC); return; } // red de seguridad: sin tilde no se entra
       setError('');
       setEntrando(true);
       ingresarConGoogle(credential)
@@ -87,13 +93,26 @@ export default function GoogleLogin({ onLogin }: { onLogin?: (s: Turista) => voi
     });
   }, [ready]);
 
+  // Check obligatorio de T&C: sin tilde no se completa el alta. La constancia es la fecha de la cuenta (turistas.tyc).
+  const checkTyC = (
+    <label className={s.acepto}>
+      <input
+        type="checkbox"
+        checked={acepto}
+        onChange={(e) => { setAcepto(e.target.checked); if (e.target.checked) setError(''); }}
+      />
+      <span>Leí y acepto las <Link href="/terminos/">condiciones del servicio</Link> y la <Link href="/privacidad/">política de privacidad</Link>.</span>
+    </label>
+  );
+
   // Solo builds de presentación (túnel, todo simulado): Google no acepta ese origen, así que se entra con una cuenta de
   // prueba que el simulador acepta como si fuera Google. Producción no define NEXT_PUBLIC_LOGIN_DEMO.
   if (process.env.NEXT_PUBLIC_LOGIN_DEMO === '1') {
     const perfil = { sub: '100000000000000001', name: 'Visitante de prueba', given_name: 'Visitante', family_name: 'de prueba', email: 'visitante@ejemplo.com' };
     return (
       <>
-        <button type="button" className="btn" disabled={entrando} onClick={() => onCredential(`demo.${btoa(JSON.stringify(perfil))}.demo`)}>
+        {checkTyC}
+        <button type="button" className="btn" disabled={!acepto || entrando} onClick={() => onCredential(`demo.${btoa(JSON.stringify(perfil))}.demo`)}>
           Ingresar con una cuenta de prueba
         </button>
         {entrando && <p className={s.estado} role="status">Entrando a tu cuenta…</p>}
@@ -122,11 +141,18 @@ export default function GoogleLogin({ onLogin }: { onLogin?: (s: Turista) => voi
         onReady={() => setReady(true)}
         onError={() => setError('No se pudo cargar Google. Revisá tu conexión o si un bloqueador lo está impidiendo.')}
       />
-      <div ref={buttonRef} className={s.button} aria-busy={!ready || entrando} />
-      <p className={s.legal}>
-        Al continuar, aceptás las <Link href="/terminos/">condiciones del servicio</Link> y
-        la <Link href="/privacidad/">política de privacidad</Link>.
-      </p>
+      {checkTyC}
+      <div className={s.botonWrap}>
+        <div ref={buttonRef} className={s.button} style={{ opacity: acepto ? 1 : 0.5 }} aria-busy={!ready || entrando} />
+        {!acepto && (
+          <button
+            type="button"
+            className={s.bloqueo}
+            onClick={() => setError(FALTA_TYC)}
+            aria-label="Aceptá los términos para continuar con Google"
+          />
+        )}
+      </div>
       {entrando && <p className={s.estado} role="status">Entrando a tu cuenta…</p>}
       {error && <p className={s.error} role="alert">{error}</p>}
     </>
