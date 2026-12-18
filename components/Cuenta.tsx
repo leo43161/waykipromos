@@ -67,7 +67,9 @@ export default function Cuenta() {
   const paraUsar = cupones.filter((c) => c.estado === 'disponible').length;
   const usados = cupones.length - paraUsar;
   const respuestas = encuesta && [
-    ['Vivís en', encuesta.provincia?.nombre ?? encuesta.pais?.nombre],
+    // País primero: el visitante extranjero guarda la provincia centinela "Exterior" (la columna es
+    // NOT NULL), pero acá queremos mostrar su país real. El argentino tiene pais=null → muestra la provincia.
+    ['Vivís en', encuesta.pais?.nombre ?? encuesta.provincia?.nombre],
     ['Motivo', encuesta.motivo.nombre],
     ['Viajás', encuesta.compania.nombre],
     ['Estadía', encuesta.duracion.nombre],
