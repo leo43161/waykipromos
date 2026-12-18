@@ -4,6 +4,21 @@ Registro de sesiones de trabajo. Lo más nuevo arriba. Formato: fecha, qué se h
 
 ---
 
+## 2026-12-18 — Check de T&C en el login + texto legal real en /terminos
+
+**Hecho**
+- **Check obligatorio de T&C** en el alta con Google (`GoogleLogin.tsx` + `.module.css`): checkbox "Leí y acepto…"
+  que bloquea el botón de Google hasta tildarlo, con red de seguridad en el callback. No viaja nada extra al backend;
+  la constancia es la fecha de la cuenta (`turistas.tyc`). Enlaza a `/terminos/` y `/privacidad/`. (§6)
+- **`/terminos/` con el texto legal real**: Anexo I del área del Ente ("Promo Wayki — Verano 2027", `TERMINO Y
+  CONDICIONES/*.docx`). El texto se **generó del .docx** (sin retipear) a `app/terminos/contenido.ts` (5 capítulos,
+  25 artículos + definiciones); `page.tsx` lo renderiza (h2 por capítulo, "Artículo N." en negrita, listas). Marco:
+  Ley 24.240 + 25.326. Script generador en el scratchpad; si cambia el texto, reemplazar el .docx y regenerar.
+- `Cuenta.tsx`: en "Vivís en" se muestra el país del visitante extranjero (provincia centinela "Exterior").
+- `npm run build` verde; `node pruebas/simulador.mjs` 18/18. Verificado el render de `/terminos/` en Chrome.
+
+**Pendiente (§6)**: catálogo agrupado por prestador + sección "Nuevos". Alinear `/privacidad/` con el Anexo I.
+
 ## 2026-12-15 — Wayki IA: cabos sueltos y docs
 
 **Hecho** (`components/wayki/WaykiChat.tsx`, `wayki.module.css`)

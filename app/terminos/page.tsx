@@ -1,73 +1,38 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { CONTACTO_EMAIL } from '@/lib/site';
+import { CAPITULOS_TYC, type BloqueTyc } from './contenido';
 import s from '../legal.module.css';
 
-// La pide Google para publicar el ingreso con Google (pantalla de consentimiento).
-// Las reglas salen del contrato de la API (api-doc/contrato-api.html): un cupón por persona y promoción, canje único,
-// días y horarios, cupos. Si cambian ahí, cambian acá. PENDIENTE: revisión del área legal del Ente.
+// La pide Google para publicar el ingreso con Google (pantalla de consentimiento) y la enlaza el check de T&C del login.
+// El texto es el Anexo I del área legal del Ente ("Promo Wayki — Verano 2027"): está en ./contenido.ts, generado del .docx.
+// Marco legal: Ley 24.240 (consumidor) y Ley 25.326 (datos). La constancia de aceptación es la fecha de la cuenta (turistas.tyc).
 export const metadata: Metadata = {
-  title: 'Condiciones del servicio',
-  description: 'Cómo funcionan Wayki Promo y sus cupones: cuenta, validez, canje en los comercios adheridos y uso responsable.',
+  title: 'Términos y Condiciones',
+  description: 'Términos y Condiciones de Promo Wayki (Verano 2027), el programa de beneficios turísticos del Ente Autárquico Tucumán Turismo.',
   alternates: { canonical: '/terminos/' },
 };
+
+function Bloque({ b }: { b: BloqueTyc }) {
+  if (typeof b !== 'string') {
+    return <ul>{b.lista.map((x) => <li key={x}>{x}</li>)}</ul>;
+  }
+  const m = b.match(/^(Artículo \d+\.)\s*([\s\S]*)$/);
+  return <p>{m ? <><strong>{m[1]}</strong> {m[2]}</> : b}</p>;
+}
 
 export default function Terminos() {
   return (
     <main id="contenido" className={`${s.legal} content-width`}>
       <article className={s.texto}>
-        <h1><span className="display">Condiciones del servicio</span></h1>
-        <p className={s.vigencia}>Wayki Promo · Ente Autárquico Tucumán Turismo · Vigentes desde el 19 de noviembre de 2026</p>
-        <p>
-          Wayki Promo es un servicio gratuito del Ente Autárquico Tucumán Turismo que ofrece cupones con descuentos y
-          beneficios en comercios adheridos de Tucumán. Al usarlo, aceptás estas condiciones.
-        </p>
-
-        <h2>Tu cuenta</h2>
-        <p>
-          Para mirar las promociones no necesitás cuenta. Para guardar cupones ingresás con tu cuenta de Google y respondés
-          una vez una breve encuesta de viaje. Sos responsable de lo que se haga con tu cuenta.
-        </p>
-
-        <h2>Los cupones</h2>
-        <ul>
-          <li>Son gratuitos y no tienen valor en dinero: no se venden ni se cambian por efectivo.</li>
-          <li>Podés guardar un cupón por promoción.</li>
-          <li>
-            Valen según las condiciones de cada promoción que se muestran en la app: fechas, días, horarios, cupos y
-            restricciones. Si una promoción tiene condiciones particulares, se aplican esas.
-          </li>
-          <li>
-            Se usan una sola vez, mostrando el código o el QR en el comercio, que lo valida en el momento. Un cupón usado o
-            vencido no vuelve a servir.
-          </li>
-          <li>
-            Los cupos son limitados. Guardar un cupón te reserva el beneficio hasta su vencimiento; cuando se agotan, la
-            promoción deja de ofrecerse.
-          </li>
-        </ul>
-
-        <h2>Los comercios</h2>
-        <p>
-          Cada comercio adherido es responsable de brindar el beneficio y del producto o servicio que ofrece. El Ente organiza
-          la plataforma y controla que los comercios cumplan las condiciones del programa. Si tuviste un problema con un
-          beneficio, escribinos a <a href={`mailto:${CONTACTO_EMAIL}`}>{CONTACTO_EMAIL}</a>.
-        </p>
-
-        <h2>Promociones y cuentas</h2>
-        <p>
-          El Ente puede modificar, pausar o dar de baja promociones. Los cupones que ya guardaste se pueden seguir usando
-          hasta su vencimiento aunque la promoción se pause. También puede suspender cuentas que hagan un uso indebido del
-          servicio, por ejemplo, crear cuentas para acumular cupones o intentar usar cupones de otras personas.
-        </p>
-
-        <h2>Tus datos</h2>
-        <p>
-          Cómo usamos tus datos y cuáles son tus derechos está en la <Link href="/privacidad/">política de privacidad</Link>.
-        </p>
-
-        <h2>Cambios</h2>
-        <p>Si cambiamos estas condiciones, las publicamos en esta página con la fecha nueva.</p>
+        <h1><span className="display">Términos y Condiciones</span></h1>
+        <p className={s.vigencia}>Promo Wayki (Verano 2027) · Ente Autárquico Tucumán Turismo</p>
+        {CAPITULOS_TYC.map((cap) => (
+          <section key={cap.titulo}>
+            <h2>{cap.titulo}</h2>
+            {cap.bloques.map((b, i) => <Bloque key={i} b={b} />)}
+          </section>
+        ))}
+        <p className={s.vigencia}>Cómo tratamos tus datos y tus derechos: <Link href="/privacidad/">política de privacidad</Link>.</p>
       </article>
     </main>
   );
